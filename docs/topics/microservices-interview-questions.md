@@ -53,5 +53,9 @@ image: /assets/social-preview/github-social-preview.png
       <h3 class="card-title"><a href="{{ '/topics/docker-kubernetes-interview-questions/' | relative_url }}">Docker and Kubernetes interview questions</a></h3>
       <p>Natural companion page because microservices usually bring deployment and runtime orchestration concerns.</p>
     </article>
+    <article class="card">
+      <h3 class="card-title"><a href="{{ '/topics/redis-interview-questions/' | relative_url }}">Redis interview questions</a></h3>
+      <p>Useful when microservice architectures rely on distributed locks, rate limiting, caching, or Redis Streams.</p>
+    </article>
   </div>
 </section>

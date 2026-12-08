@@ -6,7 +6,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +34,7 @@ SECTION_ICONS = {
     18: "📐",
     19: "⏱️",
     20: "📋",
+    21: "🟥",
 }
 
 LANGUAGES = {
@@ -126,6 +127,7 @@ LOCALIZED_TEXT = {
 SECTION_RE = re.compile(r"^(?P<number>\d+)\.\s+(?P<label>.+)$")
 QUESTION_RE = re.compile(r"^(?P<number>\d+)\.\s+(?P<label>.+)\.md$")
 FRONT_MATTER_RE = re.compile(r"^---\s*\n.*?\n---\s*\n", re.DOTALL)
+MD_LINK_RE = re.compile(r"\]\(([^()\n]+(?:\([^()\n]*\)[^()\n]*)*\.md(?:#[^()\n]*)?)\)")
 
 
 @dataclass
@@ -270,18 +272,110 @@ def site_url(lang_key: str, *parts: str) -> str:
     return "/" + "/".join(clean_parts) + "/" if clean_parts else "/"
 
 
-def rewrite_navigator_links(navigator_body: str, section: Section) -> str:
-    rewritten = navigator_body
-    for question in section.questions:
-        replacement = f"./{question.slug}/"
-        candidates = {
-            question.file_name,
-            quote(question.file_name),
-            question.file_name.replace(" ", "%20"),
-        }
-        for candidate in candidates:
-            rewritten = rewritten.replace(f"]({candidate})", f"]({replacement})")
-    return rewritten
+def safe_unquote(value: str) -> str:
+    return unquote(value)
+
+
+def resolve_md_link(
+    raw_target: str,
+    section: Section,
+    lang_sections: dict[int, Section] | None,
+    from_navigator: bool,
+) -> str | None:
+    if raw_target.startswith(("http://", "https://", "mailto:", "#")):
+        return None
+
+    path_part, sep, fragment = raw_target.partition("#")
+    anchor = f"#{fragment}" if sep else ""
+    decoded = safe_unquote(path_part).replace("\\", "/").strip()
+    while decoded.startswith("./"):
+        decoded = decoded[2:]
+
+    if decoded.startswith("../"):
+        if not lang_sections:
+            return None
+        rel = decoded[3:]
+        if "/" not in rel:
+            return None
+        dir_part, file_part = rel.split("/", 1)
+        if "/" in file_part:
+            return None
+        other_sec = next((s for s in lang_sections.values() if s.dir_name == dir_part), None)
+        if not other_sec:
+            sec_match = SECTION_RE.match(dir_part)
+            if sec_match:
+                other_sec = lang_sections.get(int(sec_match.group("number")))
+        if not other_sec:
+            return None
+        prefix = ".." if from_navigator else "../.."
+        if file_part.startswith("00."):
+            return f"{prefix}/{other_sec.slug}/{anchor}"
+        target_q = next(
+            (q for q in other_sec.questions if q.file_name == file_part or q.file_name.lower() == file_part.lower()),
+            None,
+        )
+        if not target_q:
+            return None
+        return f"{prefix}/{other_sec.slug}/{target_q.slug}/{anchor}"
+
+    if "/" in decoded:
+        return None
+
+    if decoded.startswith("00."):
+        return f"./{anchor}" if from_navigator else f"../{anchor}"
+
+    target_q = next(
+        (q for q in section.questions if q.file_name == decoded or q.file_name.lower() == decoded.lower()),
+        None,
+    )
+    if not target_q:
+        return None
+    prefix = "." if from_navigator else ".."
+    return f"{prefix}/{target_q.slug}/{anchor}"
+
+
+def rewrite_markdown_links(
+    markdown_body: str,
+    section: Section,
+    lang_sections: dict[int, Section] | None = None,
+    from_navigator: bool = False,
+) -> str:
+    lines = markdown_body.splitlines(keepends=True)
+    out_lines: list[str] = []
+    inside_code = False
+
+    def replace_match(match: re.Match[str]) -> str:
+        resolved = resolve_md_link(match.group(1), section, lang_sections, from_navigator)
+        return f"]({resolved})" if resolved else match.group(0)
+
+    for line in lines:
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            inside_code = not inside_code
+            out_lines.append(line)
+            continue
+        if inside_code:
+            out_lines.append(line)
+            continue
+        out_lines.append(MD_LINK_RE.sub(replace_match, line))
+
+    return "".join(out_lines)
+
+
+def rewrite_navigator_links(
+    navigator_body: str,
+    section: Section,
+    lang_sections: dict[int, Section] | None = None,
+) -> str:
+    return rewrite_markdown_links(navigator_body, section, lang_sections, from_navigator=True)
+
+
+def rewrite_question_links(
+    question_body: str,
+    section: Section,
+    lang_sections: dict[int, Section] | None = None,
+) -> str:
+    return rewrite_markdown_links(question_body, section, lang_sections, from_navigator=False)
 
 
 def parse_language(lang_key: str) -> dict[int, Section]:
@@ -454,9 +548,9 @@ def build_library_content(lang_key: str, sections: Iterable[Section]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_section_content(lang_key: str, section: Section) -> str:
+def build_section_content(lang_key: str, section: Section, lang_sections: dict[int, Section]) -> str:
     text = LOCALIZED_TEXT[lang_key]
-    rewritten_navigator = rewrite_navigator_links(section.navigator_body, section)
+    rewritten_navigator = rewrite_navigator_links(section.navigator_body, section, lang_sections)
     lines = [
         f"## {text['section_questions_heading']}",
         "",
@@ -473,8 +567,8 @@ def build_section_content(lang_key: str, section: Section) -> str:
     return "\n".join(lines)
 
 
-def build_question_content(question: Question) -> str:
-    return question.body.strip() + "\n"
+def build_question_content(question: Question, section: Section, lang_sections: dict[int, Section]) -> str:
+    return rewrite_question_links(question.body.strip(), section, lang_sections).strip() + "\n"
 
 
 def ensure_clean_output() -> None:
@@ -583,7 +677,7 @@ def generate_pages(all_sections: dict[str, dict[int, Section]]) -> None:
                     "alternates": build_alternates(all_sections, section.number),
                     "sidebar_sections": sec_sidebar,
                 },
-                build_section_content(lang_key, section),
+                build_section_content(lang_key, section, sections),
             )
             for question in section.questions:
                 q_sidebar = build_sidebar_data(ordered_sections, section.number, question.position)
@@ -612,7 +706,7 @@ def generate_pages(all_sections: dict[str, dict[int, Section]]) -> None:
                         "alternates": build_alternates(all_sections, section.number, question.position),
                         "sidebar_sections": q_sidebar,
                     },
-                    build_question_content(question),
+                    build_question_content(question, section, sections),
                 )
 
     generate_search_indexes(all_sections)
@@ -642,6 +736,15 @@ def generate_sitemap(all_sections: dict[str, dict[int, Section]]) -> None:
     urls.append({"loc": f"{site_url_base}/questions/", "priority": "0.9", "alternates": lib_alternates})
     urls.append({"loc": f"{site_url_base}/uk/questions/", "priority": "0.9", "alternates": lib_alternates})
     urls.append({"loc": f"{site_url_base}/ru/questions/", "priority": "0.9", "alternates": lib_alternates})
+
+    topics_dir = DOCS_DIR / "topics"
+    if topics_dir.exists():
+        for topic_file in sorted(topics_dir.glob("*.md"), key=lambda item: item.name):
+            urls.append({
+                "loc": f"{site_url_base}/topics/{topic_file.stem}/",
+                "priority": "0.8",
+                "alternates": [],
+            })
 
     eng_sections = all_sections["eng"]
     for sec_num, sec in eng_sections.items():

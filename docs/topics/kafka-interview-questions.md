@@ -57,5 +57,9 @@ image: /assets/social-preview/github-social-preview.png
       <h3 class="card-title"><a href="{{ '/topics/rest-http-interview-questions/' | relative_url }}">REST and HTTP interview questions</a></h3>
       <p>Useful if the role blends synchronous APIs with asynchronous event-driven integrations.</p>
     </article>
+    <article class="card">
+      <h3 class="card-title"><a href="{{ '/topics/redis-interview-questions/' | relative_url }}">Redis interview questions</a></h3>
+      <p>Helpful when comparing Kafka event streaming against Redis Pub/Sub and Redis Streams, or using Redis for deduplication.</p>
+    </article>
   </div>
 </section>

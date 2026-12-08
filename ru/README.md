@@ -56,6 +56,7 @@
 | 18 | ООП и SOLID                            | 22       |
 | 19 | CompletableFuture и асинхронность      | 28       |
 | 20 | Records и Дженерики                    | 27       |
+| 21 | Redis                                  | 22       |
 
 ---
 
@@ -616,3 +617,27 @@
 25. Что такое bridge methods и зачем они нужны
 26. Можно ли использовать несколько ограничений (bounds) для одного параметра типа
 27. Как реализовать шаблон Singleton с помощью Record
+
+### 21. Redis (22 вопроса)
+1. Что такое Redis и почему он такой быстрый при однопоточной модели
+2. Какие основные структуры данных есть в Redis и для каких задач они применяются
+3. Когда использовать специализированные структуры HyperLogLog, Bitmap, Geo и Bloom Filter
+4. Как работают TTL, удаление истёкших ключей и политики вытеснения памяти в Redis
+5. В чём разница между Java-клиентами Jedis, Lettuce и Redisson
+6. Как устроены RedisTemplate и сериализация данных в Spring Data Redis
+7. Как работает кэширование в Spring с @Cacheable, @CachePut, @CacheEvict и какие у него ловушки
+8. Почему команда KEYS опасна в production и как работать со SCAN, Big Keys и Hot Keys
+9. Какие существуют стратегии кэширования Cache-Aside, Read-Through, Write-Through и Write-Behind
+10. Как обеспечить консистентность данных между основной БД и кэшем Redis
+11. Что такое Cache Stampede, Cache Penetration и Cache Avalanche и как от них защититься
+12. Что такое Redis Pipelining и чем он отличается от транзакций
+13. Как работают транзакции MULTI, EXEC, WATCH и Lua-скрипты в Redis
+14. Как реализовать распределённую блокировку на Redis и как устроен RLock в Redisson
+15. Что такое алгоритм Redlock и в чём суть критики Мартина Клеппмана
+16. В чём разница между Redis Pub-Sub, Redis Streams и Apache Kafka
+17. Как реализовать Rate Limiting и хранение сессий и JWT-токенов на базе Redis
+18. Как Redis сохраняет данные на диск и в чём разница между RDB, AOF и гибридной персистентностью
+19. Как работают репликация Master-Replica и отказоустойчивость в Redis Sentinel
+20. Как устроен Redis Cluster, 16384 хэш-слота, Hash Tags и ограничения Multi-Key операций
+21. Какие форки и модули есть в экосистеме Redis - Valkey, Dragonfly, RediSearch и Vector Search
+22. Как тестировать Redis в Spring Boot с Testcontainers и диагностировать задержки в production

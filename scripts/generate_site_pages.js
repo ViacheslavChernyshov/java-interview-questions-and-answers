@@ -29,6 +29,7 @@ const SECTION_ICONS = {
   18: '📐',
   19: '⏱️',
   20: '📋',
+  21: '🟥',
 };
 
 const LANGUAGES = {
@@ -130,6 +131,7 @@ const LOCALIZED_TEXT = {
 const SECTION_RE = /^(\d+)\.\s+(.+)$/;
 const QUESTION_RE = /^(\d+)\.\s+(.+)\.md$/;
 const FRONT_MATTER_RE = /^---\s*\n[\s\S]*?\n---\s*\n/;
+const MD_LINK_RE = /\]\(([^()\n]+(?:\([^()\n]*\)[^()\n]*)*\.md(?:#[^()\n]*)?)\)/g;
 
 function slugify(text) {
   const asciiReplacements = {
@@ -244,20 +246,103 @@ function siteUrl(langKey, ...parts) {
   return cleanParts.length ? '/' + cleanParts.join('/') + '/' : '/';
 }
 
-function rewriteNavigatorLinks(navigatorBody, section) {
-  let rewritten = navigatorBody;
-  for (const question of section.questions) {
-    const replacement = `./${question.slug}/`;
-    const candidates = [
-      question.file_name,
-      encodeURIComponent(question.file_name),
-      question.file_name.replace(/ /g, '%20'),
-    ];
-    for (const c of candidates) {
-      rewritten = rewritten.split(`](${c})`).join(`](${replacement})`);
-    }
+function safeDecodeURIComponent(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
   }
-  return rewritten;
+}
+
+function resolveMdLink(rawTarget, section, langSections, fromNavigator) {
+  if (/^(https?:\/\/|mailto:|#)/i.test(rawTarget)) {
+    return null;
+  }
+
+  const hashIdx = rawTarget.indexOf('#');
+  const pathPart = hashIdx === -1 ? rawTarget : rawTarget.slice(0, hashIdx);
+  const anchor = hashIdx === -1 ? '' : rawTarget.slice(hashIdx);
+
+  let decoded = safeDecodeURIComponent(pathPart).replace(/\\/g, '/').trim();
+  while (decoded.startsWith('./')) {
+    decoded = decoded.slice(2);
+  }
+
+  if (decoded.startsWith('../')) {
+    if (!langSections) return null;
+    const rel = decoded.slice(3);
+    const slashIdx = rel.indexOf('/');
+    if (slashIdx === -1) return null;
+    const dirPart = rel.slice(0, slashIdx);
+    const filePart = rel.slice(slashIdx + 1);
+    if (filePart.includes('/')) return null;
+
+    let otherSec = Object.values(langSections).find(s => s.dir_name === dirPart);
+    if (!otherSec) {
+      const secMatch = dirPart.match(SECTION_RE);
+      if (secMatch) {
+        otherSec = langSections[parseInt(secMatch[1], 10)];
+      }
+    }
+    if (!otherSec) return null;
+
+    const prefix = fromNavigator ? '..' : '../..';
+    if (filePart.startsWith('00.')) {
+      return `${prefix}/${otherSec.slug}/${anchor}`;
+    }
+    const lowerFile = filePart.toLowerCase();
+    const targetQ = otherSec.questions.find(
+      q => q.file_name === filePart || q.file_name.toLowerCase() === lowerFile
+    );
+    if (!targetQ) return null;
+    return `${prefix}/${otherSec.slug}/${targetQ.slug}/${anchor}`;
+  }
+
+  if (decoded.includes('/')) {
+    return null;
+  }
+
+  if (decoded.startsWith('00.')) {
+    return fromNavigator ? `./${anchor}` : `../${anchor}`;
+  }
+
+  const lowerDecoded = decoded.toLowerCase();
+  const targetQ = section.questions.find(
+    q => q.file_name === decoded || q.file_name.toLowerCase() === lowerDecoded
+  );
+  if (!targetQ) return null;
+  const prefix = fromNavigator ? '.' : '..';
+  return `${prefix}/${targetQ.slug}/${anchor}`;
+}
+
+function rewriteMarkdownLinks(markdownBody, section, langSections = null, fromNavigator = false) {
+  const lines = markdownBody.split('\n');
+  let insideCode = false;
+
+  const outLines = lines.map((line) => {
+    const trimmed = line.trimStart();
+    if (trimmed.startsWith('```') || trimmed.startsWith('~~~')) {
+      insideCode = !insideCode;
+      return line;
+    }
+    if (insideCode) {
+      return line;
+    }
+    return line.replace(MD_LINK_RE, (fullMatch, rawTarget) => {
+      const resolved = resolveMdLink(rawTarget, section, langSections, fromNavigator);
+      return resolved ? `](${resolved})` : fullMatch;
+    });
+  });
+
+  return outLines.join('\n');
+}
+
+function rewriteNavigatorLinks(navigatorBody, section, langSections = null) {
+  return rewriteMarkdownLinks(navigatorBody, section, langSections, true);
+}
+
+function rewriteQuestionLinks(questionBody, section, langSections = null) {
+  return rewriteMarkdownLinks(questionBody, section, langSections, false);
 }
 
 function parseLanguage(langKey) {
@@ -446,9 +531,9 @@ function buildLibraryContent(langKey, sections) {
   return lines.join('\n') + '\n';
 }
 
-function buildSectionContent(langKey, section) {
+function buildSectionContent(langKey, section, langSections) {
   const text = LOCALIZED_TEXT[langKey];
-  const rewrittenNav = rewriteNavigatorLinks(section.navigator_body, section);
+  const rewrittenNav = rewriteNavigatorLinks(section.navigator_body, section, langSections);
   const lines = [
     `## ${text.section_questions_heading}`,
     '',
@@ -460,8 +545,8 @@ function buildSectionContent(langKey, section) {
   return lines.join('\n');
 }
 
-function buildQuestionContent(question) {
-  return question.body.trim() + '\n';
+function buildQuestionContent(question, section, langSections) {
+  return rewriteQuestionLinks(question.body.trim(), section, langSections).trim() + '\n';
 }
 
 function ensureCleanOutput() {
@@ -571,7 +656,7 @@ function generatePages(allSections) {
           alternates: buildAlternates(allSections, sec.number),
           sidebar_sections: secSidebar,
         },
-        buildSectionContent(langKey, sec)
+        buildSectionContent(langKey, sec, sections)
       );
 
       for (const q of sec.questions) {
@@ -601,7 +686,7 @@ function generatePages(allSections) {
             alternates: buildAlternates(allSections, sec.number, q.position),
             sidebar_sections: qSidebar,
           },
-          buildQuestionContent(q)
+          buildQuestionContent(q, sec, sections)
         );
       }
     }
@@ -636,6 +721,19 @@ function generateSitemap(allSections) {
   urls.push({ loc: `${SITE_URL}/questions/`, priority: '0.9', alternates: libAlternates });
   urls.push({ loc: `${SITE_URL}/uk/questions/`, priority: '0.9', alternates: libAlternates });
   urls.push({ loc: `${SITE_URL}/ru/questions/`, priority: '0.9', alternates: libAlternates });
+
+  const topicsDir = path.join(DOCS_DIR, 'topics');
+  if (fs.existsSync(topicsDir)) {
+    const topicFiles = fs.readdirSync(topicsDir).filter(f => f.endsWith('.md')).sort();
+    for (const topicFile of topicFiles) {
+      const stem = topicFile.slice(0, -3);
+      urls.push({
+        loc: `${SITE_URL}/topics/${stem}/`,
+        priority: '0.8',
+        alternates: [],
+      });
+    }
+  }
 
   const engSections = allSections.eng;
   for (const [secNum, sec] of Object.entries(engSections)) {
@@ -701,7 +799,8 @@ function main() {
   generatePages(allSections);
 
   const totalQuestions = Object.values(allSections.eng).reduce((acc, s) => acc + s.questions.length, 0);
-  console.log(`✅ Successfully generated ${totalQuestions} question pages per language across 20 sections!`);
+  const totalSections = Object.keys(allSections.eng).length;
+  console.log(`✅ Successfully generated ${totalQuestions} question pages per language across ${totalSections} sections!`);
 }
 
 main();

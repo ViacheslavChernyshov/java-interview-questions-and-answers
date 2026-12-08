@@ -20,7 +20,7 @@ alternates:
     <span>☕ Java Interview Mastery Portal</span>
   </div>
   <h1 class="hero-title">500+ Java Interview Questions & Answers</h1>
-  <p class="hero-subtitle">Comprehensive preparation guide covering 20 key backend domains with structured explanations for Junior, Middle, and Senior engineers.</p>
+  <p class="hero-subtitle">Comprehensive preparation guide covering 21 key backend domains with structured explanations for Junior, Middle, and Senior engineers.</p>
 
   <div class="hero-search-box">
     <input type="text" class="hero-search-input" id="hero-search-input" placeholder="Search 500+ interview questions, topics, or concepts... (Ctrl+K)" readonly>
@@ -29,11 +29,11 @@ alternates:
 
   <div class="stats-grid">
     <div class="stat-box">
-      <span class="stat-value">516</span>
+      <span class="stat-value">538</span>
       <span class="stat-label">Interview Questions</span>
     </div>
     <div class="stat-box">
-      <span class="stat-value">20</span>
+      <span class="stat-value">21</span>
       <span class="stat-label">Topic Clusters</span>
     </div>
     <div class="stat-box">
@@ -48,7 +48,7 @@ alternates:
 </section>
 
 <div class="section-heading-wrap">
-  <h2 class="section-main-title">Explore 20 Topic Clusters</h2>
+  <h2 class="section-main-title">Explore 21 Topic Clusters</h2>
   <p class="section-main-subtitle">Choose a domain to start reviewing structured answers with under-the-hood breakdowns and interview cheat sheets.</p>
 </div>
 
@@ -149,7 +149,7 @@ alternates:
     <div class="topic-footer">Start learning →</div>
   </a>
 
-  <a class="topic-card" href="{{ '/questions/09-concurrency/' | relative_url }}">
+  <a class="topic-card" href="{{ '/questions/09-multithreading/' | relative_url }}">
     <div class="topic-card-top">
       <span class="topic-icon">🧵</span>
       <span class="topic-count">27 Questions</span>
@@ -289,6 +289,18 @@ alternates:
     <div>
       <h3 class="topic-title">20. Records & Generics</h3>
       <p class="topic-desc">Java Records, Type Erasure, Wildcards `? extends / super`, PECS rule, Bridge methods.</p>
+    </div>
+    <div class="topic-footer">Start learning →</div>
+  </a>
+
+  <a class="topic-card" href="{{ '/questions/21-redis/' | relative_url }}">
+    <div class="topic-card-top">
+      <span class="topic-icon">🟥</span>
+      <span class="topic-count">22 Questions</span>
+    </div>
+    <div>
+      <h3 class="topic-title">21. Redis</h3>
+      <p class="topic-desc">Data structures, TTL & eviction, Spring Data Redis, caching patterns, distributed locks, Streams, Sentinel & Cluster.</p>
     </div>
     <div class="topic-footer">Start learning →</div>
   </a>

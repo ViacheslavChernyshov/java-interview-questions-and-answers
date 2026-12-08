@@ -53,5 +53,9 @@ image: /assets/social-preview/github-social-preview.png
       <h3 class="card-title"><a href="{{ '/topics/rest-http-interview-questions/' | relative_url }}">REST and HTTP interview questions</a></h3>
       <p>Helpful when the role expects full-stack backend reasoning from controller layer down to persistence.</p>
     </article>
+    <article class="card">
+      <h3 class="card-title"><a href="{{ '/topics/redis-interview-questions/' | relative_url }}">Redis interview questions</a></h3>
+      <p>Useful when ORM discussions extend into external caching layers, cache invalidation, and reducing database load.</p>
+    </article>
   </div>
 </section>

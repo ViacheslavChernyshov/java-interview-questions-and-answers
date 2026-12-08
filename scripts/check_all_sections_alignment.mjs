@@ -3,7 +3,7 @@ import path from 'path';
 
 const LANGS = ['ru', 'ua', 'eng'];
 
-for (let secNum = 1; secNum <= 20; secNum++) {
+for (let secNum = 1; secNum <= 21; secNum++) {
   const getFiles = (lang) => {
     const dir = fs.readdirSync(lang).find(d => parseInt(d) === secNum);
     const files = fs.readdirSync(path.join(lang, dir)).filter(f => f.endsWith('.md') && !f.startsWith('00.'));

@@ -20,7 +20,7 @@ alternates:
     <span>☕ Портал підготовки до Java-інтерв'ю</span>
   </div>
   <h1 class="hero-title">500+ питань та відповідей для Java співбесіди</h1>
-  <p class="hero-subtitle">Систематизована база знань з 20 ключових тем бекенду з 3-рівневими відповідями для Junior, Middle та Senior інженерів.</p>
+  <p class="hero-subtitle">Систематизована база знань з 21 ключової теми бекенду з 3-рівневими відповідями для Junior, Middle та Senior інженерів.</p>
 
   <div class="hero-search-box">
     <input type="text" class="hero-search-input" id="hero-search-input" placeholder="Пошук по 500+ питанням, темам та концепціям... (Ctrl+K)" readonly>
@@ -29,11 +29,11 @@ alternates:
 
   <div class="stats-grid">
     <div class="stat-box">
-      <span class="stat-value">516</span>
+      <span class="stat-value">538</span>
       <span class="stat-label">Питань та відповідей</span>
     </div>
     <div class="stat-box">
-      <span class="stat-value">20</span>
+      <span class="stat-value">21</span>
       <span class="stat-label">Тематичних розділів</span>
     </div>
     <div class="stat-box">
@@ -48,7 +48,7 @@ alternates:
 </section>
 
 <div class="section-heading-wrap">
-  <h2 class="section-main-title">20 тематичних розділів</h2>
+  <h2 class="section-main-title">21 тематичний розділ</h2>
   <p class="section-main-subtitle">Оберіть розділ, щоб відкрити структуровані відповіді з аналізом підкапотних механік та шпаргалками для інтерв'ю.</p>
 </div>
 
@@ -149,7 +149,7 @@ alternates:
     <div class="topic-footer">Почати підготовку →</div>
   </a>
 
-  <a class="topic-card" href="{{ '/uk/questions/09-concurrency/' | relative_url }}">
+  <a class="topic-card" href="{{ '/uk/questions/09-multithreading/' | relative_url }}">
     <div class="topic-card-top">
       <span class="topic-icon">🧵</span>
       <span class="topic-count">27 питань</span>
@@ -289,6 +289,18 @@ alternates:
     <div>
       <h3 class="topic-title">20. Records та Дженерики</h3>
       <p class="topic-desc">Java Records, Type Erasure, Wildcards `? extends / super`, правило PECS, Bridge-методи.</p>
+    </div>
+    <div class="topic-footer">Почати підготовку →</div>
+  </a>
+
+  <a class="topic-card" href="{{ '/uk/questions/21-redis/' | relative_url }}">
+    <div class="topic-card-top">
+      <span class="topic-icon">🟥</span>
+      <span class="topic-count">22 питання</span>
+    </div>
+    <div>
+      <h3 class="topic-title">21. Redis</h3>
+      <p class="topic-desc">Структури даних, TTL та eviction, Spring Data Redis, стратегії кешування, Redlock, Streams, Sentinel і Cluster.</p>
     </div>
     <div class="topic-footer">Почати підготовку →</div>
   </a>

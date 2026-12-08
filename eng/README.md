@@ -2,7 +2,7 @@
 
 ## English
 
-A comprehensive collection of **500+ interview questions** for Middle Java Developer position, organized into **20 topic categories**. Each question has a detailed answer structured across three levels: 🟢 Junior, 🟡 Middle, 🔴 Senior.
+A comprehensive collection of **500+ interview questions** (538 total) for Middle Java Developer position, organized into **21 topic categories**. Each question has a detailed answer structured across three levels: 🟢 Junior, 🟡 Middle, 🔴 Senior.
 
 ---
 
@@ -10,6 +10,7 @@ A comprehensive collection of **500+ interview questions** for Middle Java Devel
 
 | #   | Topic                                                               | Questions   |
 | --- | ------------------------------------------------------------------- | ----------- |
+| 21  | [Redis](#21-redis)                                                  | 22          |
 | 20  | [Records & Generics](#20-records--generics)                         | 27          |
 | 19  | [CompletableFuture & Asynchrony](#19-completablefuture--asynchrony) | 28          |
 | 18  | [OOP & SOLID](#18-oop--solid)                                       | 22          |
@@ -32,6 +33,31 @@ A comprehensive collection of **500+ interview questions** for Middle Java Devel
 | 1   | [Databases / SQL / PostgreSQL](#1-databases--sql--postgresql)       | 21          |
 
 ---
+
+## 21. Redis
+
+1. What is Redis and why is it so fast with a single-threaded model?
+2. What are the core data structures in Redis and their use cases?
+3. When to use specialized Redis structures: HyperLogLog, Bitmap, Geo, and Bloom Filter?
+4. How do TTL, key expiration, and memory eviction policies work in Redis?
+5. What is the difference between Java clients Jedis, Lettuce, and Redisson?
+6. How do RedisTemplate and data serialization work in Spring Data Redis?
+7. How does Spring caching work with `@Cacheable`, `@CachePut`, `@CacheEvict`, and its pitfalls?
+8. Why is the `KEYS` command dangerous in production and how to handle `SCAN`, Big Keys, and Hot Keys?
+9. What caching strategies exist: Cache-Aside, Read-Through, Write-Through, and Write-Behind?
+10. How to ensure data consistency between the primary database and Redis cache?
+11. What are Cache Stampede, Cache Penetration, and Cache Avalanche, and how to prevent them?
+12. What is Redis Pipelining and how does it differ from transactions?
+13. How do `MULTI`, `EXEC`, `WATCH` transactions and Lua scripts work in Redis?
+14. How to implement a distributed lock in Redis and how does Redisson `RLock` work?
+15. What is the Redlock algorithm and what is Martin Kleppmann's criticism?
+16. What is the difference between Redis Pub/Sub, Redis Streams, and Apache Kafka?
+17. How to implement Rate Limiting and session or JWT token storage with Redis?
+18. How does Redis persist data to disk: RDB, AOF, and hybrid persistence?
+19. How do Master-Replica replication and high availability in Redis Sentinel work?
+20. How does Redis Cluster work: 16384 hash slots, Hash Tags, and multi-key limits?
+21. What forks and modules exist in the Redis ecosystem: Valkey, Dragonfly, RediSearch, and Vector Search?
+22. How to test Redis in Spring Boot with Testcontainers and diagnose latency in production?
 
 ## 20. Records & Generics
 
@@ -615,8 +641,8 @@ A comprehensive collection of **500+ interview questions** for Middle Java Devel
 
 | Metric               | Value                          |
 | -------------------- | ------------------------------ |
-| **Total questions**  | 500+                           |
-| **Total categories** | 20                             |
+| **Total questions**  | 538                            |
+| **Total categories** | 21                             |
 | **Each answer has**  | 🟢 Junior + 🟡 Middle + 🔴 Senior |
 | **Language**         | English                        |
 
@@ -645,7 +671,8 @@ eng/
 ├── 17. Microservices/                    (26 files)
 ├── 18. OOP and SOLID/                    (22 files)
 ├── 19. CompletableFuture and Asynchrony/ (28 files)
-└── 20. Records and Generics/             (27 files)
+├── 20. Records and Generics/             (27 files)
+└── 21. Redis/                            (22 files)
 ```
 
 ---
@@ -663,4 +690,4 @@ Each file contains answers at three difficulty levels:
 
 ---
 
-*Updated: 2026-04-09*
+*Updated: 2026-12-08*

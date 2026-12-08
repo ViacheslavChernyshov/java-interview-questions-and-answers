@@ -61,5 +61,9 @@ image: /assets/social-preview/github-social-preview.png
       <h3 class="card-title"><a href="{{ '/topics/java-concurrency-interview-questions/' | relative_url }}">Java concurrency interview questions</a></h3>
       <p>Useful when the role expects async execution, thread pools, or high-load services.</p>
     </article>
+    <article class="card">
+      <h3 class="card-title"><a href="{{ '/topics/redis-interview-questions/' | relative_url }}">Redis interview questions</a></h3>
+      <p>Helpful when Spring Boot roles involve Spring Data Redis, <code>@Cacheable</code>, distributed locks, or session caching.</p>
+    </article>
   </div>
 </section>

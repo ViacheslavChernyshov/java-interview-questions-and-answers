@@ -1,7 +1,7 @@
 # Java Interview Questions and Answers
 
 > **500+ Java interview questions and answers** for **Junior, Middle, and Senior Java backend developers**.
-> Covers **Spring Boot, Hibernate / JPA, SQL, PostgreSQL, Kafka, Docker, Kubernetes, Collections, Concurrency, Stream API, REST / HTTP, JVM memory, design patterns, transactions, microservices**, and other high-frequency backend interview topics.
+> Covers **Spring Boot, Hibernate / JPA, SQL, PostgreSQL, Kafka, Redis, Docker, Kubernetes, Collections, Concurrency, Stream API, REST / HTTP, JVM memory, design patterns, transactions, microservices**, and other high-frequency backend interview topics.
 
 This repository is built as a **practical Java backend interview preparation system**, not a random dump of prompts. It combines broad topic coverage, layered explanations, multilingual access, and search-friendly landing pages so you can revise fundamentals fast and still go deep where strong interviews usually get difficult.
 
@@ -43,7 +43,7 @@ This repository is built as a **practical Java backend interview preparation sys
 - **Core Java:** collections, HashMap, String, exceptions, Stream API, records, generics, immutability
 - **JVM internals:** memory, garbage collection, object lifetime, reachability, GC tooling
 - **Spring ecosystem:** DI, beans, proxies, AOP, transactions, Spring Boot internals
-- **Data layer:** SQL, PostgreSQL, indexes, MVCC, Hibernate, JPA, locking
+- **Data layer:** SQL, PostgreSQL, indexes, MVCC, Hibernate, JPA, locking, Redis caching
 - **Distributed backend:** Kafka, microservices, retries, resilience, observability
 - **Infrastructure:** Docker, Kubernetes, health checks, configuration, rollout basics
 
@@ -62,6 +62,7 @@ This repository is built as a **practical Java backend interview preparation sys
 
 | #   | Topic                                                               | Questions   |
 | --- | ------------------------------------------------------------------- | ----------- |
+| 21  | [Redis](#21-redis)                                                  | 22          |
 | 20  | [Records & Generics](#20-records--generics)                         | 27          |
 | 19  | [CompletableFuture & Asynchrony](#19-completableFuture--asynchrony) | 28          |
 | 18  | [OOP & SOLID](#18-oop--solid)                                       | 22          |
@@ -84,6 +85,31 @@ This repository is built as a **practical Java backend interview preparation sys
 | 1   | [Databases / SQL / PostgreSQL](#1-databases--sql--postgresql)       | 21          |
 
 ---
+
+## 21. Redis
+
+1. What is Redis and why is it so fast with a single-threaded model?
+2. What are the core data structures in Redis and their use cases?
+3. When to use specialized Redis structures: HyperLogLog, Bitmap, Geo, and Bloom Filter?
+4. How do TTL, key expiration, and memory eviction policies work in Redis?
+5. What is the difference between Java clients Jedis, Lettuce, and Redisson?
+6. How do RedisTemplate and data serialization work in Spring Data Redis?
+7. How does Spring caching work with `@Cacheable`, `@CachePut`, `@CacheEvict`, and its pitfalls?
+8. Why is the `KEYS` command dangerous in production and how to handle `SCAN`, Big Keys, and Hot Keys?
+9. What caching strategies exist: Cache-Aside, Read-Through, Write-Through, and Write-Behind?
+10. How to ensure data consistency between the primary database and Redis cache?
+11. What are Cache Stampede, Cache Penetration, and Cache Avalanche, and how to prevent them?
+12. What is Redis Pipelining and how does it differ from transactions?
+13. How do `MULTI`, `EXEC`, `WATCH` transactions and Lua scripts work in Redis?
+14. How to implement a distributed lock in Redis and how does Redisson `RLock` work?
+15. What is the Redlock algorithm and what is Martin Kleppmann's criticism?
+16. What is the difference between Redis Pub/Sub, Redis Streams, and Apache Kafka?
+17. How to implement Rate Limiting and session or JWT token storage with Redis?
+18. How does Redis persist data to disk: RDB, AOF, and hybrid persistence?
+19. How do Master-Replica replication and high availability in Redis Sentinel work?
+20. How does Redis Cluster work: 16384 hash slots, Hash Tags, and multi-key limits?
+21. What forks and modules exist in the Redis ecosystem: Valkey, Dragonfly, RediSearch, and Vector Search?
+22. How to test Redis in Spring Boot with Testcontainers and diagnose latency in production?
 
 ## 20. Records & Generics
 
@@ -667,8 +693,8 @@ This repository is built as a **practical Java backend interview preparation sys
 
 | Metric               | Value                          |
 | -------------------- | ------------------------------ |
-| **Total questions**  | 500+                           |
-| **Total categories** | 20                             |
+| **Total questions**  | 538                            |
+| **Total categories** | 21                             |
 | **Each answer has**  | 🟢 Junior + 🟡 Middle + 🔴 Senior |
 | **Languages**        | English, Ukrainian, Russian     |
 | **Formats**          | GitHub repository + GitHub Pages |
@@ -701,4 +727,4 @@ Each file contains answers at three depth levels:
 
 ---
 
-*Updated: 2026-04-09*
+*Updated: 2026-12-08*
